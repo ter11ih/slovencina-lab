@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071c19">
+<title>Slovenčina Lab</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+ --bg:#071c19;--bg2:#0b2923;--panel:rgba(15,48,41,.72);--panel2:rgba(24,66,56,.78);
+ --mint:#b9e8c7;--mint2:#8eb69b;--green:#235347;--text:#eff8f0;--muted:#a9c1b2;
+ --line:rgba(190,231,201,.17);--gold:#d9c58b;--red:#e99c94;--shadow:0 18px 50px rgba(0,0,0,.24)
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#17463a 0,transparent 36%),radial-gradient(ellipse at 100% 80%,#123b32 0,transparent 38%),linear-gradient(145deg,#071714,#0a211d 55%,#061512);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+.app{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 20px}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--mint)}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--mint);font-size:12px;background:rgba(255,255,255,.035)}
+.glass{background:linear-gradient(145deg,rgba(37,78,65,.72),rgba(12,40,34,.78));border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px}
+.hero{padding:23px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-85px;background:radial-gradient(circle,rgba(185,232,199,.18),transparent 70%);pointer-events:none}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--mint2);font-weight:750}
+h1{font-size:29px;line-height:1.12;letter-spacing:-1px;margin:9px 0 10px;max-width:430px}
+p{margin:0}.muted{color:var(--muted)}.small{font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress{height:8px;background:rgba(230,255,237,.11);border-radius:99px;overflow:hidden;margin:11px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#78b994,#d4f1d8);border-radius:99px;transition:width .4s}
+.section{margin-top:24px}.sectionhead{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}
+h2{font-size:19px;letter-spacing:-.4px;margin:0}h3{font-size:17px;margin:0 0 6px}
+.btn{border:1px solid transparent;border-radius:15px;padding:13px 16px;background:linear-gradient(135deg,#c9edcf,#8eb69b);color:#09241c;font-weight:800;width:100%;box-shadow:0 7px 22px rgba(119,184,143,.14);transition:transform .15s,filter .15s}
+.btn:active,.chip:active,.nav button:active{transform:scale(.975)}
+.btn.secondary{background:rgba(255,255,255,.055);border-color:var(--line);color:var(--text);box-shadow:none}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted);box-shadow:none}
+.levelpath{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.level{padding:12px 4px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--muted);font-weight:800}
+.level.active{background:rgba(185,232,199,.15);border-color:var(--mint2);color:var(--mint)}
+.level.locked{opacity:.42}
+.level small{display:block;font-size:10px;font-weight:500;margin-top:3px}
+.card{padding:17px;border-radius:20px;background:var(--panel);border:1px solid var(--line);margin-top:10px}
+.lessonrow{display:flex;align-items:center;gap:12px}
+.lessonicon{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:rgba(185,232,199,.12);font-size:21px;flex-shrink:0}
+.tag{color:var(--mint2);font-size:11px;font-weight:800;letter-spacing:1px}
+.lesson-title{font-size:19px;font-weight:800;margin:4px 0}
+.statsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:14px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.04)}
+.stat strong{display:block;font-size:23px;letter-spacing:-.5px}.stat span{font-size:11px;color:var(--muted)}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(5,22,18,.86);border-top:1px solid var(--line);backdrop-filter:blur(22px);display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.nav button{border:0;background:transparent;color:var(--muted);border-radius:14px;padding:8px 2px;font-size:11px}
+.nav button b{display:block;font-size:19px;font-weight:500;margin-bottom:1px}.nav button.active{background:rgba(185,232,199,.11);color:var(--mint)}
+.page{display:none}.page.active{display:block}
+.module{padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035);margin-top:9px}
+.module .progress{margin:8px 0 0}
+.module button{border:0;background:transparent;text-align:left;width:100%;padding:0}
+.module.locked{opacity:.46}
+.catalogintro{padding:16px}
+.wheel{width:min(88vw,360px);height:min(88vw,360px);max-height:360px;max-width:360px;margin:18px auto 22px;position:relative;border-radius:50%;background:radial-gradient(circle,rgba(185,232,199,.12) 0 23%,transparent 24% 43%,rgba(185,232,199,.09) 44% 45%,transparent 46% 65%,rgba(185,232,199,.07) 66% 67%,transparent 68%);border:1px solid rgba(185,232,199,.12)}
+.wheel:before{content:"Slovenčina";position:absolute;inset:37%;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:800;color:var(--mint);background:rgba(26,71,57,.76);border:1px solid var(--line);box-shadow:0 0 35px rgba(146,205,163,.12)}
+.topic{position:absolute;width:94px;min-height:68px;transform:translate(-50%,-50%);border-radius:19px;border:1px solid var(--line);background:rgba(17,52,43,.9);backdrop-filter:blur(12px);padding:8px 5px;text-align:center;font-size:11px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.topic span{display:block;font-size:21px;margin-bottom:2px}.topic.selected{border-color:var(--mint);background:rgba(65,117,87,.85);color:#eaffed}
+.topic:nth-child(1){left:50%;top:7%}.topic:nth-child(2){left:80%;top:20%}.topic:nth-child(3){left:93%;top:50%}.topic:nth-child(4){left:80%;top:80%}.topic:nth-child(5){left:50%;top:93%}.topic:nth-child(6){left:20%;top:80%}.topic:nth-child(7){left:7%;top:50%}.topic:nth-child(8){left:20%;top:20%}
+.wordlist{display:grid;gap:8px}.word{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.word strong{display:block;color:var(--mint);font-size:17px}.word small{color:var(--muted)}
+.roundbtn{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:12px;padding:8px 11px}
+.input{width:100%;padding:14px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(2,19,15,.55);color:var(--text);outline:none}
+.input:focus{border-color:var(--mint2)}
+.flashwrap{perspective:1000px;margin:15px 0}
+.flash{min-height:230px;position:relative;transform-style:preserve-3d;transition:transform .55s}
+.flash.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(40,84,66,.85),rgba(10,38,31,.94));padding:23px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.face.back{transform:rotateY(180deg);background:linear-gradient(145deg,rgba(35,83,67,.96),rgba(8,31,26,.98))}
+.face .big{font-size:28px;font-weight:850;color:var(--mint);margin:9px 0}
+.feedback{min-height:26px;margin:9px 0;color:var(--mint)}
+.chartbox{padding:15px;border:1px solid var(--line);border-radius:19px;background:rgba(255,255,255,.035);margin-top:10px}
+svg{width:100%;height:auto;display:block}
+.bars{display:flex;align-items:end;gap:8px;height:105px;margin-top:12px}
+.barcol{flex:1;height:100%;display:flex;align-items:end;justify-content:center;position:relative}
+.barcol i{width:65%;min-height:3px;background:linear-gradient(180deg,#c6edce,#52896d);border-radius:8px 8px 3px 3px}
+.barcol small{position:absolute;bottom:-20px;color:var(--muted);font-size:10px}
+.settingrow{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch{accent-color:#9bd4aa;width:20px;height:20px}
+.notice{padding:12px 14px;border-radius:14px;background:rgba(217,197,139,.09);border:1px solid rgba(217,197,139,.2);color:#e8dcb9;font-size:12px;margin-top:12px}
+.hidden{display:none!important}
+@media(min-width:650px){.app{padding-top:28px}.hero{padding:30px}.statsgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">Slovenčina <span>Lab</span></div><div class="row" style="gap:8px"><div class="pill" id="headerLevel">A1 · Шаг 1/80</div><button class="roundbtn" id="openSettings" aria-label="Настройки">⚙</button></div></header>
+
+<section class="page active" id="homePage">
+ <div class="hero glass">
+  <div class="eyebrow">Твой путь к Словакии 🇸🇰</div>
+  <h1>Учись словацкому. Шаг за шагом.</h1>
+  <p class="muted">Последовательный курс от первых слов до уверенного общения.</p>
+  <div class="row" style="margin-top:22px"><span class="muted small">Общий прогресс курса</span><strong id="overallPct">0%</strong></div>
+  <div class="progress"><i id="overallBar"></i></div>
+  <div class="row"><span class="small muted" id="overallText">Начни с первого урока</span><span class="small" id="totalDone">0 / 320</span></div>
+ </div>
+ <div class="section">
+  <div class="sectionhead"><h2>Твой маршрут</h2><span class="muted small">4 уровня · 320 уроков</span></div>
+  <div class="levelpath" id="levelPath"></div>
+  <div class="card">
+   <div class="row"><span class="tag" id="currentTag">УРОВЕНЬ A1 · УРОК 1</span><span class="muted small" id="currentCount">0 / 80</span></div>
+   <div class="lessonrow" style="margin:12px 0">
+    <div class="lessonicon" id="currentIcon">🌱</div>
+    <div><div class="lesson-title" id="currentTitle">Приветствие и знакомство</div><p class="muted small" id="currentDesc">Первые фразы на словацком.</p></div>
+   </div>
+   <div class="progress"><i id="levelBar"></i></div>
+   <button class="btn" id="startLesson">Продолжить обучение</button>
+  </div>
+  <div class="section">
+   <div class="sectionhead"><h2>Разделы уровня</h2><span class="muted small">8 блоков · по 10 уроков</span></div>
+   <div id="moduleList"></div>
+  </div>
+ </div>
+ <div class="section">
+  <div class="sectionhead"><h2>Твоя статистика</h2><span class="muted small">Обновляется после занятий</span></div>
+  <div class="statsgrid">
+   <div class="stat"><strong id="statLessons">0</strong><span>уроков завершено</span></div>
+   <div class="stat"><strong id="statAccuracy">—</strong><span>точность ответов</span></div>
+   <div class="stat"><strong id="statWords">0</strong><span>слов отмечено</span></div>
+   <div class="stat"><strong id="statMinutes">0 мин</strong><span>время обучения</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="catalogPage">
+ <div class="sectionhead"><h2>Словарь по темам</h2><span class="pill" id="catalogLevel">A1</span></div>
+ <div class="catalogintro glass"><p class="muted">Выбирай тему на круге. Слова сгруппированы по уровню, с переводом и озвучкой.</p></div>
+ <div class="levelpath" id="catalogLevels" style="margin-top:12px"></div>
+ <div class="wheel" id="wheel"></div>
+ <div class="row"><h3 id="topicTitle">База</h3><span class="muted small" id="topicCount"></span></div>
+ <div class="wordlist" id="wordList"></div>
+</section>
+
+<section class="page" id="reviewPage">
+ <div class="sectionhead"><h2>Повторение</h2><span class="pill" id="reviewCount">0 карточек</span></div>
+ <p class="muted small">Вспомни слово, введи перевод или нужную форму. После проверки карточка перевернётся и объяснит ответ.</p>
+ <div class="flashwrap">
+  <div class="flash" id="flashCard">
+   <div class="face front"><div class="eyebrow">Переведи на русский</div><div class="big" id="flashWord">Ahoj</div><p class="muted" id="flashHint">Напиши значение слова</p></div>
+   <div class="face back"><div class="eyebrow" id="flashResult">Správne!</div><div class="big" id="flashAnswer">Привет / пока</div><p id="flashExplain" class="muted">Это неформальное приветствие.</p></div>
+  </div>
+ </div>
+ <input class="input" id="reviewInput" placeholder="Твой ответ…" autocomplete="off">
+ <p class="feedback" id="reviewFeedback"></p>
+ <button class="btn" id="checkReview">Проверить ответ</button>
+ <button class="btn secondary hidden" id="nextReview">Следующая карточка</button>
+ <div class="notice">Карточки формируются из изученных слов. Ошибочные ответы будут встречаться чаще.</div>
+</section>
+
+<section class="page" id="statsPage">
+ <h2>Твоя аналитика</h2>
+ <p class="muted small" style="margin-top:5px">Не просто количество уроков, а качество и динамика обучения.</p>
+ <div class="statsgrid section">
+  <div class="stat"><strong id="sAvg">—</strong><span>средняя точность</span></div>
+  <div class="stat"><strong id="sTime">—</strong><span>среднее время урока</span></div>
+  <div class="stat"><strong id="sBest">0</strong><span>лучший результат</span></div>
+  <div class="stat"><strong id="sReview">0</strong><span>карточек повторено</span></div>
+ </div>
+ <div class="chartbox">
+  <div class="row"><strong>Точность по последним урокам</strong><span class="muted small">%</span></div>
+  <svg id="accuracyChart" viewBox="0 0 320 125" role="img" aria-label="График точности"></svg>
+ </div>
+ <div class="chartbox">
+  <strong>Учебная активность</strong><div class="muted small">Последние 7 учебных дней</div>
+  <div class="bars" id="activityBars"></div>
+ </div>
+ <div class="chartbox">
+  <div class="row"><strong>Сильные и слабые темы</strong><span class="muted small">По ответам</span></div>
+  <div id="topicStats"></div>
+ </div>
+</section>
+
+<section class="page" id="settingsPage">
+ <h2>Настройки</h2>
+ <div class="card">
+  <div class="settingrow"><div><strong>Звуки интерфейса</strong><div class="muted small">Нажатия и ответы</div></div><input class="switch" type="checkbox" id="soundToggle" checked></div>
+  <div class="settingrow"><div><strong>Громкость</strong><div class="muted small">Мягкие короткие сигналы</div></div><input id="volume" type="range" min="0" max="100" value="35"></div>
+  <div class="settingrow"><div><strong>Озвучивание словацкого</strong><div class="muted small">Голос sk-SK, если доступен в браузере</div></div><button class="roundbtn" id="testVoice">▶</button></div>
+  <button class="btn secondary" id="exportData" style="margin-top:15px">Экспортировать прогресс</button>
+  <label class="btn secondary" style="display:block;text-align:center;margin-top:9px">Импортировать прогресс<input type="file" id="importData" accept="application/json" hidden></label>
+ </div>
+ <div class="notice">Прогресс сохраняется в памяти браузера этого устройства. Регулярно делай экспорт резервной копии.</div>
+</section>
+
+<section class="page" id="lessonPage">
+ <div class="row"><button class="roundbtn" id="exitLesson">← Назад</button><span class="tag" id="lessonMeta">A1 · 1/80</span></div>
+ <div class="card" style="margin-top:15px">
+  <div class="eyebrow" id="lessonTopic">База</div>
+  <h2 id="lessonHeading" style="margin:7px 0">Приветствие и знакомство</h2>
+  <p class="muted" id="lessonIntro">Изучи выражение и проверь себя.</p>
+  <div class="glass" style="padding:18px;margin-top:17px">
+   <div class="eyebrow">Слово урока</div><div class="big" id="lessonWord" style="font-size:27px;color:var(--mint);font-weight:850;margin:7px 0">Dobrý deň</div>
+   <p id="lessonTranslation" class="muted">Добрый день</p>
+   <button class="btn secondary" id="speakLesson" style="margin-top:12px">🔊 Прослушать</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">ПРОВЕРКА ПОНИМАНИЯ</div>
+  <h3 id="lessonQuestion" style="margin-top:8px">Что означает это выражение?</h3>
+  <div id="lessonAnswers" class="wordlist"></div>
+  <p id="lessonFeedback" class="feedback" aria-live="polite"></p>
+  <button class="btn hidden" id="completeLesson">Завершить урок</button>
+ </div>
+</section>
+
+</div>
+<nav class="nav" id="nav">
+ <button class="active" data-page="homePage"><b>⌂</b>Главная</button>
+ <button data-page="catalogPage"><b>◉</b>Словарь</button>
+ <button data-page="reviewPage"><b>▤</b>Повторение</button>
+ <button data-page="statsPage"><b>⌁</b>Статистика</button>
+</nav>
+<script>
+(()=>{
+ const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand();tg?.setHeaderColor?.("#071c19");tg?.setBackgroundColor?.("#071c19")}catch(e){}
+ const $=id=>document.getElementById(id);
+ const levels=["A1","A2","B1","B2"];
+ const themes=[
+  {id:"base",name:"База",icon:"🌱",words:[
+   ["Ahoj","Привет / пока","Неформальное приветствие."],["Dobrý deň","Добрый день","Вежливое приветствие."],["Dovidenia","До свидания","Вежливое прощание."],["Ďakujem","Спасибо","Благодарность."],["Prosím","Пожалуйста / прошу","Употребляется в нескольких значениях."],["Prepáčte","Извините","Вежливая форма обращения."],["Áno","Да","Утвердительный ответ."],["Nie","Нет","Отрицательный ответ."],["Volám sa…","Меня зовут…","Фраза для представления."],["Ako sa máte?","Как поживаете?","Вежливый вопрос."]
+  ]},
+  {id:"daily",name:"Быт",icon:"🏡",words:[
+   ["dom","дом","Существительное мужского рода."],["izba","комната","Существительное женского рода."],["kuchyňa","кухня","Существительное женского рода."],["posteľ","кровать","Существительное женского рода."],["stôl","стол","Существительное мужского рода."],["okno","окно","Существительное среднего рода."],["dvere","дверь","Обычно употребляется во множественном числе."],["kľúč","ключ","Существительное мужского рода."],["upratovať","убирать","Глагол несовершенного вида."],["bývať","жить, проживать","Глагол о месте проживания."]
+  ]},
+  {id:"weather",name:"Погода",icon:"🌦️",words:[
+   ["počasie","погода","Существительное среднего рода."],["slnko","солнце","Существительное среднего рода."],["dážď","дождь","Существительное мужского рода."],["sneh","снег","Существительное мужского рода."],["vietor","ветер","Существительное мужского рода."],["teplo","тепло","Может обозначать тёплую погоду."],["zima","холод / зима","Значение зависит от контекста."],["prší","идёт дождь","Форма глагола pršať."],["svieti","светит","Например, о солнце."],["oblačno","облачно","Описание погоды."]
+  ]},
+  {id:"food",name:"Еда",icon:"🍎",words:[
+   ["voda","вода","Существительное женского рода."],["chlieb","хлеб","Существительное мужского рода."],["mlieko","молоко","Существительное среднего рода."],["jablko","яблоко","Существительное среднего рода."],["polievka","суп","Существительное женского рода."],["syr","сыр","Существительное мужского рода."],["raňajky","завтрак","Обычно употребляется во множественном числе."],["obed","обед","Существительное мужского рода."],["večera","ужин","Существительное женского рода."],["jesť","есть","Неправильный глагол."]
+  ]},
+  {id:"study",name:"Учёба",icon:"📚",words:[
+   ["škola","школа","Существительное женского рода."],["študent","студент","Существительное мужского рода."],["učiteľ","учитель","Существительное мужского рода."],["kniha","книга","Существительное женского рода."],["zošit","тетрадь","Существительное мужского рода."],["pero","ручка","Существительное среднего рода."],["učiť sa","учиться","Возвратный глагол."],["rozumieť","понимать","Управляет дательным падежом."],["otázka","вопрос","Существительное женского рода."],["odpoveď","ответ","Существительное женского рода."]
+  ]},
+  {id:"city",name:"Город",icon:"🏙️",words:[
+   ["mesto","город","Существительное среднего рода."],["ulica","улица","Существительное женского рода."],["námestie","площадь","Существительное среднего рода."],["obchod","магазин","Существительное мужского рода."],["stanica","станция / вокзал","Существительное женского рода."],["autobus","автобус","Существительное мужского рода."],["vlak","поезд","Существительное мужского рода."],["vľavo","налево","Наречие направления."],["vpravo","направо","Наречие направления."],["ďaleko","далеко","Наречие расстояния."]
+  ]},
+  {id:"travel",name:"Путешествия",icon:"🧭",words:[
+   ["cestovať","путешествовать","Глагол несовершенного вида."],["lístok","билет","Существительное мужского рода."],["cesta","дорога / поездка","Значение зависит от контекста."],["letisko","аэропорт","Существительное среднего рода."],["ubytovanie","проживание","Существительное среднего рода."],["mapa","карта","Существительное женского рода."],["odchod","отправление","Существительное мужского рода."],["príchod","прибытие","Существительное мужского рода."],["meškať","опаздывать","Глагол несовершенного вида."],["rezervovať","бронировать","Глагол несовершенного вида."]
+  ]},
+  {id:"people",name:"Общение",icon:"💬",words:[
+   ["priateľ","друг","Существительное мужского рода."],["rodina","семья","Существительное женского рода."],["rodičia","родители","Множественное число."],["hovoriť","говорить","Глагол несовершенного вида."],["počúvať","слушать","Глагол несовершенного вида."],["myslieť","думать","Глагол несовершенного вида."],["pýtať sa","спрашивать","Возвратный глагол."],["odpovedať","отвечать","Глагол несовершенного вида."],["stretnúť","встретить","Совершенный вид."],["pomôcť","помочь","Совершенный вид."]
+  ]}
+ ];
+ const advanced={
+ A2:[["zdravie","Здоровье","🩺"],["práca","Работа","💼"],["voľný čas","Свободное время","🎨"],["nakupovanie","Покупки","🛍️"],["bývanie","Жильё","🏠"],["doprava","Транспорт","🚋"],["vzťahy","Отношения","🤝"],["plány","Планы","🗓️"]],
+ B1:[["spoločnosť","Общество","🌍"],["vzdelávanie","Образование","🎓"],["médiá","Медиа","📰"],["kultúra","Культура","🎭"],["príroda","Природа","🌲"],["emócie","Эмоции","💭"],["argumentácia","Аргументация","🗣️"],["úrad","Официальные ситуации","🏛️"]],
+ B2:[["abstraktné témy","Абстрактные темы","🧠"],["akademický jazyk","Академический язык","📖"],["diskusia","Дискуссия","🎙️"],["štýl a register","Стиль и регистр","✍️"],["ekonomika","Экономика","📈"],["veda a technika","Наука и техника","🔬"],["verejný život","Общественная жизнь","🏙️"],["nuansy významu","Оттенки значения","🔎"]]
+ };
+ const lessonNames=[
+  "Новые слова и выражения","Слушаем и узнаём","Составляем фразы","Грамматика в контексте","Понимание текста",
+  "Диалог из жизни","Перевод и порядок слов","Практика форм","Мини-проверка","Повторение темы"
+ ];
+ const stateDefault={level:"A1",done:{A1:0,A2:0,B1:0,B2:0},learned:[],records:[],reviewed:0,wrong:[],daily:{},sound:true,volume:35};
+ let state={...stateDefault};try{const saved=JSON.parse(localStorage.getItem("slovencinaLab")||"null");if(saved)state={...stateDefault,...saved,done:{...stateDefault.done,...saved.done}}}catch(e){}
+ let activePage="homePage",selectedTheme="base",catalogLevel="A1",lessonAnswered=false,lessonStart=0,reviewIndex=0,reviewChecked=false;
+ const levelTotal=80;
+ function save(){try{localStorage.setItem("slovencinaLab",JSON.stringify(state))}catch(e){}renderAll()}
+ function sound(kind="tap"){
+  if(!state.sound)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain(),v=(Number(state.volume)||0)/100;
+   o.type="sine";o.frequency.value=kind==="good"?660:kind==="bad"?190:kind==="done"?520:340;
+   g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*.045),ctx.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(kind==="tap"?.075:.22));
+   o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.24);o.onended=()=>ctx.close()
+  }catch(e){}
+ }
+ function allDone(){return levels.reduce((n,l)=>n+(state.done[l]||0),0)}
+ function unlocked(l){const i=levels.indexOf(l);return i===0||(state.done[levels[i-1]]||0)>=levelTotal}
+ function topicsFor(l){return l==="A1"?themes:themes.map((t,i)=>({...t,name:advanced[l][i][1],icon:advanced[l][i][2]}))}
+ function wordsFor(l,t){const base=themes.find(x=>x.id===t.id)||themes[0];return base.words}
+ function currentLesson(){const l=state.level,n=Math.min(79,state.done[l]||0),t=topicsFor(l)[Math.floor(n/10)],w=wordsFor(l,t)[n%10];return {level:l,n:n+1,topic:t,word:w,title:lessonNames[n%10],done:state.done[l]||0}}
+ function go(page){activePage=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("nav").style.display=page==="lessonPage"?"none":"grid";if(page==="statsPage")renderStats();if(page==="catalogPage")renderCatalog();if(page==="reviewPage")loadReview();sound("tap")}
+ function renderHome(){
+  const done=allDone(),pct=Math.round(done/320*100),l=state.level,info=currentLesson();
+  $("overallPct").textContent=pct+"%";$("overallBar").style.width=pct+"%";$("overallText").textContent=done?`Уже пройдено ${done} уроков — продолжай!`:"Начни с первого урока";
+  $("totalDone").textContent=done+" / 320";$("headerLevel").textContent=l+" · Шаг "+Math.min(80,(state.done[l]||0)+1)+"/80";
+  $("levelPath").innerHTML=levels.map(x=>`<button class="level ${x===l?"active":""} ${unlocked(x)?"":"locked"}" data-l="${x}">${x}<small>${unlocked(x)?(state.done[x]||0)+"/80":"🔒 закрыт"}</small></button>`).join("");
+  document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const x=b.dataset.l;if(!unlocked(x)){sound("bad");return}state.level=x;save();});
+  $("currentTag").textContent=`УРОВЕНЬ ${l} · УРОК ${info.n}`;$("currentCount").textContent=`${info.done} / 80`;
+  $("currentIcon").textContent=info.topic.icon;$("currentTitle").textContent=info.topic.name+" · "+info.title;$("currentDesc").textContent=`Раздел ${Math.floor((info.n-1)/10)+1} из 8 · ${info.word[0]} — ${info.word[1]}`;
+  $("levelBar").style.width=(info.done/80*100)+"%";$("startLesson").textContent=info.done>=80?(unlocked(levels[levels.indexOf(l)+1])?"Уровень завершён · повторить":"Уровень завершён"):"Начать урок "+info.n;
+  const mods=topicsFor(l);$("moduleList").innerHTML=mods.map((t,i)=>{const count=Math.max(0,Math.min(10,info.done-i*10));return `<div class="module"><div class="row"><div><strong>${t.icon} ${t.name}</strong><div class="muted small">Блок ${i+1} · уроки ${i*10+1}–${i*10+10}</div></div><span class="muted small">${count}/10</span></div><div class="progress"><i style="width:${count*10}%"></i></div></div>`}).join("");
+  $("statLessons").textContent=done;$("statAccuracy").textContent=state.records.length?Math.round(state.records.reduce((a,r)=>a+r.accuracy,0)/state.records.length)+"%":"—";
+  $("statWords").textContent=state.learned.length;$("statMinutes").textContent=Math.round(state.records.reduce((a,r)=>a+r.seconds,0)/60)+" мин";
+ }
+ function renderCatalog(){
+  $("catalogLevel").textContent=catalogLevel;
+  $("catalogLevels").innerHTML=levels.map(x=>`<button class="level ${x===catalogLevel?"active":""} ${unlocked(x)?"":"locked"}" data-cl="${x}">${x}</button>`).join("");
+  document.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>{if(!unlocked(b.dataset.cl)){sound("bad");return}catalogLevel=b.dataset.cl;renderCatalog()});
+  const ts=topicsFor(catalogLevel);$("wheel").innerHTML=ts.map(t=>`<button class="topic ${t.id===selectedTheme?"selected":""}" data-topic="${t.id}"><span>${t.icon}</span>${t.name}</button>`).join("");
+  document.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{selectedTheme=b.dataset.topic;sound("tap");renderCatalog()});
+  const t=ts.find(x=>x.id===selectedTheme)||ts[0],ws=wordsFor(catalogLevel,t);$("topicTitle").textContent=t.icon+" "+t.name;$("topicCount").textContent=ws.length+" слов в подборке";
+  $("wordList").innerHTML=ws.map((w,i)=>`<div class="word"><div><strong>${w[0]}</strong><small>${w[1]}</small></div><button class="roundbtn" data-speak="${i}" aria-label="Прослушать">🔊</button></div>`).join("");
+  document.querySelectorAll("[data-speak]").forEach(b=>b.onclick=()=>speak(ws[+b.dataset.speak][0]));
+ }
+ function speak(word){if(!("speechSynthesis"in window)){return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="sk-SK";u.rate=.88;speechSynthesis.speak(u)}
+ function beginLesson(){
+  const x=currentLesson();if(x.done>=80)return;
+  lessonAnswered=false;lessonStart=Date.now();$("lessonMeta").textContent=x.level+" · "+x.n+"/80";$("lessonTopic").textContent=x.topic.icon+" "+x.topic.name;
+  $("lessonHeading").textContent=x.title;$("lessonIntro").textContent=`Урок ${x.n} из 80. Изучи слово, произнеси его и выбери правильный перевод.`;
+  $("lessonWord").textContent=x.word[0];$("lessonTranslation").textContent=x.word[1];$("lessonQuestion").textContent=`Что означает «${x.word[0]}»?`;
+  $("lessonFeedback").textContent="";$("completeLesson").classList.add("hidden");
+  const opts=[x.word[1],"До свидания","Сколько это стоит?","Я не понимаю"].filter((v,i,a)=>a.indexOf(v)===i);
+  if(!opts.includes(x.word[1]))opts[0]=x.word[1];opts.sort(()=>Math.random()-.5);
+  $("lessonAnswers").innerHTML=opts.map((o,i)=>`<button class="btn secondary" data-answer="${i}" style="text-align:left">${o}</button>`).join("");
+  document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{if(lessonAnswered)return;lessonAnswered=true;const ok=opts[+b.dataset.answer]===x.word[1];b.style.borderColor=ok?"#b9e8c7":"#e99c94";$("lessonFeedback").textContent=ok?"Správne! Правильно. "+x.word[2]:"Пока не совсем. Правильный ответ: "+x.word[1]+". "+x.word[2];sound(ok?"good":"bad");$("completeLesson").classList.remove("hidden");$("lessonAnswers").querySelectorAll("button").forEach(z=>z.disabled=true);$("completeLesson").dataset.ok=ok?"1":"0"});
+  go("lessonPage")
+ }
+ function finishLesson(){
+  const x=currentLesson(),ok=$("completeLesson").dataset.ok==="1",secs=Math.max(10,Math.round((Date.now()-lessonStart)/1000));
+  state.done[x.level]=Math.min(80,(state.done[x.level]||0)+1);state.records.push({level:x.level,accuracy:ok?100:0,seconds:secs,topic:x.topic.name,date:new Date().toISOString()});if(state.records.length>60)state.records.shift();
+  state.learned.push(x.word[0]);state.daily[new Date().toISOString().slice(0,10)]=(state.daily[new Date().toISOString().slice(0,10)]||0)+1;
+  sound("done");go("homePage");save();
+ }
+ function reviewDeck(){
+  const arr=[];for(const t of themes)for(const w of t.words)if(state.learned.includes(w[0]))arr.push({word:w[0],answer:w[1],why:w[2],topic:t.name});
+  const wrong=state.wrong.map(w=>arr.find(a=>a.word===w)).filter(Boolean);
+  return [...wrong,...arr.filter(a=>!wrong.some(x=>x.word===a.word))];
+ }
+ let deck=[];
+ function loadReview(){
+  deck=reviewDeck();$("reviewCount").textContent=deck.length+" карточек";reviewIndex=0;showReview();
+ }
+ function showReview(){
+  $("flashCard").classList.remove("flipped");reviewChecked=false;
+  $("reviewInput").value="";$("reviewInput").disabled=false;$("reviewFeedback").textContent="";
+  $("checkReview").classList.toggle("hidden",!deck.length);$("nextReview").classList.add("hidden");
+  if(!deck.length){$("flashWord").textContent="Пока пусто";$("flashHint").textContent="Сначала изучи несколько слов в уроках.";$("flashAnswer").textContent="";$("flashExplain").textContent="Изученные слова появятся здесь.";return}
+  const x=deck[reviewIndex%deck.length];$("flashWord").textContent=x.word;$("flashHint").textContent="Тема: "+x.topic;$("flashAnswer").textContent=x.answer;$("flashExplain").textContent=x.why;
+ }
+ function checkReview(){
+  if(!deck.length||reviewChecked)return;const x=deck[reviewIndex%deck.length],v=$("reviewInput").value.trim().toLowerCase().replace(/[.!?]/g,""),a=x.answer.toLowerCase().replace(/[.!?]/g,"");
+  const ok=v===a||a.split(" / ").some(s=>s.trim()===v);reviewChecked=true;
+  $("flashResult").textContent=ok?"Výborne! Молодец!":"Разберём ошибку";$("flashExplain").textContent=x.why+" Правильный ответ: "+x.answer;
+  $("flashCard").classList.add("flipped");$("reviewFeedback").textContent=ok?"Ответ засчитан. Правило закреплено.":"Запомни правильный вариант — эта карточка вернётся позже.";
+  if(ok)state.wrong=state.wrong.filter(w=>w!==x.word);else if(!state.wrong.includes(x.word))state.wrong.push(x.word);
+  state.reviewed++;$("reviewInput").disabled=true;$("checkReview").classList.add("hidden");$("nextReview").classList.remove("hidden");sound(ok?"good":"bad");try{localStorage.setItem("slovencinaLab",JSON.stringify(state))}catch(e){}
+ }
+ function renderStats(){
+  const rs=state.records,avg=rs.length?Math.round(rs.reduce((a,r)=>a+r.accuracy,0)/rs.length):0,best=rs.length?Math.max(...rs.map(r=>r.accuracy)):0,avgtime=rs.length?Math.round(rs.reduce((a,r)=>a+r.seconds,0)/rs.length):0;
+  $("sAvg").textContent=rs.length?avg+"%":"—";$("sTime").textContent=rs.length?avgtime+" сек":"—";$("sBest").textContent=best+"%";$("sReview").textContent=state.reviewed;
+  const last=rs.slice(-10),svg=$("accuracyChart");if(!last.length){svg.innerHTML='<text x="160" y="65" text-anchor="middle" fill="#a9c1b2" font-size="12">Здесь появится график после уроков</text>'}else{
+   const pts=last.map((r,i)=>`${15+i*(290/Math.max(1,last.length-1))},${105-r.accuracy*.85}`).join(" ");
+   svg.innerHTML=`<path d="M15 20H305 M15 62H305 M15 105H305" stroke="rgba(185,232,199,.13)" fill="none"/><polyline points="${pts}" fill="none" stroke="#b9e8c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${last.map((r,i)=>`<circle cx="${15+i*(290/Math.max(1,last.length-1))}" cy="${105-r.accuracy*.85}" r="3.5" fill="#d4f1d8"/>`).join("")}<text x="4" y="15" fill="#a9c1b2" font-size="9">100</text><text x="4" y="104" fill="#a9c1b2" font-size="9">0</text>`;
+  }
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);days.push({k,n:state.daily[k]||0,label:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][d.getDay()]})}
+  const max=Math.max(1,...days.map(d=>d.n));$("activityBars").innerHTML=days.map(d=>`<div class="barcol"><i style="height:${Math.max(4,d.n/max*100)}%"></i><small>${d.label}</small></div>`).join("");
+  const topics={};rs.forEach(r=>{topics[r.topic]??=[];topics[r.topic].push(r.accuracy)});const entries=Object.entries(topics);
+  $("topicStats").innerHTML=entries.length?entries.map(([k,v])=>{const n=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return `<div style="margin-top:12px"><div class="row small"><span>${k}</span><strong>${n}%</strong></div><div class="progress"><i style="width:${n}%"></i></div></div>`}).join(""):'<p class="muted small" style="margin-top:12px">Пройди несколько уроков, и здесь появится сравнение тем.</p>';
+ }
+ function renderAll(){renderHome();if(activePage==="catalogPage")renderCatalog();if(activePage==="statsPage")renderStats()}
+ $("openSettings").onclick=()=>go("settingsPage");
+ $("startLesson").onclick=beginLesson;$("completeLesson").onclick=finishLesson;$("exitLesson").onclick=()=>go("homePage");$("speakLesson").onclick=()=>speak($("lessonWord").textContent);
+ $("checkReview").onclick=checkReview;$("nextReview").onclick=()=>{reviewIndex++;showReview();sound("tap")};
+ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+ $("soundToggle").checked=state.sound;$("volume").value=state.volume;
+ $("soundToggle").onchange=e=>{state.sound=e.target.checked;save();sound("tap")};$("volume").oninput=e=>{state.volume=+e.target.value;try{localStorage.setItem("slovencinaLab",JSON.stringify(state))}catch(err){}};
+ $("testVoice").onclick=()=>speak("Dobrý deň, ako sa máte?");
+ $("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="slovencina-lab-progress.json";a.click();URL.revokeObjectURL(a.href)};
+ $("importData").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());state={...stateDefault,...x,done:{...stateDefault.done,...x.done}};save();alert("Прогресс импортирован.")}catch(err){alert("Не удалось прочитать файл прогресса.")}};
+ if(!levels.includes(state.level)||!unlocked(state.level))state.level="A1";
+ renderAll();
+})();
+</script>
+</body></html>
